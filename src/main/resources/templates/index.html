@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Monitor de Infra</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
+        .status { font-weight: bold; padding: 5px 10px; border-radius: 4px; }
+        .OK { background: #d4edda; color: #155724; }
+        .WARNING { background: #fff3cd; color: #856404; }
+        .CRITICAL { background: #f8d7da; color: #721c24; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📊 Painel de Monitoramento</h1>
+        
+        <div th:if="${ultimoStatus != null}">
+            <p>Servidor: <strong th:text="${ultimoStatus.sistema}">Nome</strong></p>
+            <p>Espaço Livre: <strong th:text="${ultimoStatus.livreGB} + ' GB'">0</strong></p>
+            <p>Status Atual: <span th:class="'status ' + ${ultimoStatus.nivelAlerta}" th:text="${ultimoStatus.nivelAlerta}">OK</span></p>
+            
+            <hr>
+            <h3>Últimos 5 Registros</h3>
+            <table>
+                <thead>
+                    <tr><th>ID / Sequência</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${historico}">
+                        <td th:text="${item.id}">ID</td>
+                        <td><span th:class="'status ' + ${item.nivelAlerta}" th:text="${item.nivelAlerta}">OK</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${ultimoStatus == null}" style="text-align: center; padding: 20px;">
+            <p>Aguardando o primeiro reporte do robô... 🤖</p>
+        </div>
+
+        <hr>
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="window.location.reload()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+                🔄 Atualizar Agora
+            </button>
+
+            <form action="/dashboard/limpar" method="post" style="display: inline;">
+                <button type="submit" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-left: 10px;" 
+                        onclick="return confirm('Tem certeza que deseja zerar o histórico?')">
+                    🗑️ Limpar Banco
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
